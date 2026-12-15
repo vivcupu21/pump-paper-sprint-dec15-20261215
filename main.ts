@@ -191,6 +191,7 @@ function decide(slot: number): any[] {
     if (m.complete || m.creatorSold) sell = true;
     else if (ratio <= 0.93) sell = true; // hard stop: thesis is wrong
     else if (peakRatio >= 1.09 && m.price <= h.peakPrice * 0.965) sell = true;
+    else if (peakRatio >= 1.06 && ratio <= 1.005) sell = true; // was green, now fading back to entry: leave before it becomes a stop
     else if (ratio >= 1.14) sell = true; // bank the scalp; pumps fade fast
     else if (age >= 260 && ratio < 1.03) sell = true; // dead money
     else if (age >= 700) sell = true; // absolute time stop
@@ -242,6 +243,7 @@ function decide(slot: number): any[] {
     if (total <= 0) continue;
     const buyShare = flow.buy / total;
     if (buyShare < minBuyShare) continue;
+    if (flow.sells > flow.buys) continue; // buy volume can hide broad distribution: more sellers than buyers is exit flow, not accumulation
     if (flow.biggestSell > flow.buy * 0.3) continue; // one whale leaving
     if (!behind && flow.buy < 0.45) continue; // real money must be arriving
     if (flow.lastBuySlot < 0 || slot - flow.lastBuySlot > 45) continue;
